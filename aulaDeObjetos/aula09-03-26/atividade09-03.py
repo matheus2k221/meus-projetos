@@ -100,3 +100,40 @@ class ContaBancaria:
         self.titular = titular
         self.saldo = saldo
         
+    def depositar(self, valor):
+        self.saldo += valor
+        print(f"Depositado: R${valor}. Saldo: R${self.saldo}")
+        
+    def sacar(self, valor):
+        #logica base: verifica se tem dinheiro antes de subtrair
+        if valor <= self.saldo:
+            self.saldo -= valor
+            print(f"sacado: R${valor}. saldo: R${self.saldo}")
+        else:
+            print("Saldo insuficiente.")
+    # ContaCorrente herda TUDO de ContaBancaria
+class ContaCorrente(ContaBancaria):
+    def sacar(self, valor):
+        taxa = 2.00
+        # O 'super()' chama o método sacar da classe pai, 
+        # mas já envia o valor somado com a taxa. 
+        # Assim, não precisamos repetir o 'if/else' aqui dentro.
+        super().sacar(valor + taxa)
+
+# ContaPoupanca também herda de ContaBancaria
+class ContaPoupanca(ContaBancaria):
+    def render_juros(self, taxa):
+        # Pega o saldo atual e soma o rendimento (saldo * taxa)
+        self.saldo += self.saldo * taxa
+        print(f"Juros aplicados. Novo saldo: R${self.saldo}")
+
+# --- Teste Rápido ---
+# Criando João com 100 reais
+cc = ContaCorrente("João", 100)
+# João pede 10, mas o código envia 12 para o 'super().sacar()'
+cc.sacar(10) 
+
+# Criando Maria com 100 reais
+cp = ContaPoupanca("Maria", 100)
+# Aumenta o saldo em 5% (0.05) direto no atributo self.saldo
+cp.render_juros(0.05)
